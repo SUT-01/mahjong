@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6ef">
+<title>三人麻将记分牌</title>
+<style>
+:root{--green:#105742;--ink:#153f34;--sub:#62766d;--paper:#f5f6f0;--line:#dfe6de;--red:#b93d31;--gold:#f8d796;color-scheme:light}
+*{box-sizing:border-box}
+html{min-height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.45 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .14s,filter .14s,transform .14s;user-select:none;-webkit-user-select:none}
+button:disabled{opacity:.44;cursor:default}
+button:enabled:active{transform:translateY(2px);filter:brightness(.93)}
+:focus-visible{outline:3px solid #c57920;outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.ico{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(900px,calc(100% - 48px));margin:0 auto;padding:clamp(20px,4vh,44px) 0 calc(32px + env(safe-area-inset-bottom))}
+header,.between,.roundbar,.histhead,.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:49px;height:49px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.65rem;letter-spacing:.045em;font-weight:800;line-height:1.2}
+h2{font-size:1.14rem;display:flex;gap:8px;align-items:center;line-height:1.4}
+h3{font-size:1rem}
+.nav{display:flex;gap:19px;align-items:center}
+.nav button{min-height:44px;font-size:.98rem}
+.primary,.ghost,.danger{min-height:46px;border-radius:12px;padding:0 20px;}
+.primary{background:var(--green);color:#fffdf6;box-shadow:inset 0 1px 0 #ffffff10,0 2px 4px #122c2112}
+.ghost{border:1px solid #cedad2;background:#fff;color:var(--green)}
+.danger{color:var(--red);background:#fff2ed}
+.nav .primary{padding:0 18px}
+#settings{padding:0 4px}
+.felt{isolation:isolate;position:relative;border-radius:25px;color:#fffdf2;background:radial-gradient(ellipse at 45% 0%,#217653 0%,transparent 72%),linear-gradient(112deg,#09503c,#0c5d43 45%,#074c3a);overflow:hidden;box-shadow:0 10px 21px -10px #113c2c55,0 2px 1px #073d31,inset 0 0 36px #002c2530;border:1px solid #104935;padding:0 32px 30px}
+.felt:before{content:"";position:absolute;inset:0;z-index:-2;opacity:.17;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.frame{position:absolute;inset:8px;pointer-events:none;border:1px solid #f3d49160;border-radius:18px;z-index:-1}
+.wave{position:absolute;bottom:0;right:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.105}
+.roundbar{height:68px;position:relative;gap:18px}
+.round{font-weight:650;font-size:1.19rem;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.round b{font:bold 1.46rem/1.1 ui-sans-serif,Arial;color:var(--gold)}
+.rate{display:flex;align-items:center;gap:7px;font-size:.96rem;font-weight:500;color:#fff1cc;white-space:nowrap}
+.rate svg{height:20px;width:20px;color:var(--gold)}
+.filigree{display:flex;align-items:center;gap:9px;flex:1;color:#dfc688a8}
+.filigree:before,.filigree:after{content:"";height:1px;flex:1;background:currentColor;opacity:.53}
+.filigree svg{width:38px;height:14px}
+.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:2px -12px 0}
+.player{text-align:center;position:relative;min-width:0;padding:0 23px}
+.player+.player:before{content:"";position:absolute;left:0;top:7px;bottom:4px;width:1px;background:linear-gradient(transparent,#f8eac54d 22%,#f8eac544 78%,transparent)}
+.tile{position:relative;display:flex;justify-content:center;align-items:center;background:linear-gradient(145deg,#fffef3 12%,#fcf8e6 74%,#f5efda);border:2px solid #fffef2;width:69px;height:78px;margin:0 auto 10px;border-radius:11px;color:var(--suit);box-shadow:0 2px 0 #e5debf,0 4px 0 #cbc3a6,0 6px 0 #198965,0 9px 0 #063a30,0 13px 15px #032f2a73,inset 0 -2px 4px #baad7745,inset 0 0 0 1px #e6dec456;font-family:"STKaiti","Kaiti SC","KaiTi","Noto Serif CJK SC","Songti SC",serif;font-size:2.78rem;font-weight:900;line-height:1.08;letter-spacing:0;text-shadow:0 1px #fff,0 -1px #00000014}
+.tile span{display:block;max-width:100%;overflow-wrap:anywhere}
+.tile.two{font-size:1.76rem}.tile.long{font-size:1.25rem;line-height:1.32}
+.s0{--suit:#c53829}.s1{--suit:#068158}.s2{--suit:#22589a}
+.points{display:flex;align-items:baseline;justify-content:center;gap:5px;font-weight:700;line-height:1.05;margin:22px 0 6px;white-space:nowrap;letter-spacing:-.035em;font-family:Arial,sans-serif;font-size:clamp(2.5rem,6.6vw,3.48rem)}
+.points small{font:500 1rem/1.3 "PingFang SC","Microsoft YaHei",sans-serif;color:#f7f9ec;letter-spacing:0}
+.cash{color:#ffe1a2;font-size:1.22rem;font-weight:600;line-height:1.25;white-space:nowrap}
+.actions{display:grid;gap:11px;margin-top:23px}
+.play{height:49px;border-radius:11px;font-size:1.12rem;gap:10px;color:#134e39;box-shadow:inset 0 1px 0 #fffffff2,0 2px 0 #c8d8c4,0 4px 7px #002e2833;background:linear-gradient(#fffff8,#f1f5e9)}
+.play small{font-size:.88rem;font-weight:600;opacity:.79}
+.play.gold{color:#5d3b11;box-shadow:inset 0 1px 0 #fff0c5,0 2px 0 #c99952,0 4px 7px #002e2833;background:linear-gradient(175deg,#ffe6ae,#f6cd80)}
+.tools,.history{background:#fffffc;border:1px solid #dfe5db;box-shadow:0 3px 9px #1d503008;border-radius:17px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 23px;overflow:hidden}
+.tools button{height:61px;position:relative;gap:9px}
+.tools button+button:before{position:absolute;content:"";height:22px;left:0;border-left:1px solid var(--line)}
+.tools .ico{width:22px;height:22px;color:#167355}
+.history{padding:0 24px 2px;overflow:hidden}
+.histhead{min-height:64px;border-bottom:1px solid #e6ebe3}
+.histhead h2>.ico{color:#17694e}
+#count{font-weight:500;font-size:.86rem;color:var(--sub);margin-left:3px}
+.link{min-height:44px;font-size:.925rem;color:#186447}
+#undo{gap:5px}
+.empty{min-height:163px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:.92rem;color:var(--sub);text-align:center;padding:15px 0 23px}
+.empty svg{width:132px;height:79px}
+.row{width:100%;display:grid;grid-template-columns:minmax(145px,1.38fr) repeat(3,minmax(0,1fr)) 18px;align-items:center;border-bottom:1px solid #ebeee6;min-height:68px;column-gap:10px;text-align:center;font-size:.98rem;font-weight:500}
+.row:last-child{border:0}
+.row>span:first-child{text-align:left}
+.row small{display:block;font-size:.8rem;font-weight:400;color:var(--sub);margin-bottom:2px;overflow-wrap:anywhere}
+.row .ico{width:17px;color:#81948a}
+.pos{color:#08764f}.neg{color:#b03a2c}.zero{color:var(--sub)}
+.row b{font:600 1.1rem Arial,sans-serif}
+footer{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:6px;font-size:.825rem;color:var(--sub);padding:16px 0 0;text-align:center}
+footer.warn{color:var(--red)}
+#more{width:100%}
+@media(hover:hover){button.primary:hover,.play:hover{filter:brightness(1.045)}.tools button:hover,.row:hover,.ghost:hover{background:#f2f7f1}.link:enabled:hover,#settings:hover{color:#0a9164}}
+dialog{border:none;padding:0;border-radius:23px;background:#fffef9;color:var(--ink);margin:auto;width:min(442px,calc(100% - 28px));max-height:90vh;max-height:90dvh;box-shadow:0 20px 100px #0e302953;overscroll-behavior:contain}
+dialog::backdrop{background:#052b247a;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.dialogbody{padding:18px 24px 24px}
+.dialoghead{margin-bottom:14px}
+.dialoghead h2{font-size:1.25rem}
+.close{width:40px;height:40px;background:#f0f4ed;border-radius:50%}
+.muted,.help{font-size:.895rem;color:var(--sub);line-height:1.65}
+.help{padding:12px 14px;background:#edf4ee;border-radius:12px;margin:12px 0}
+.formrow{margin:17px 0;display:block}
+.formrow>span,.label{display:block;font-size:.95rem;font-weight:650;margin-bottom:8px}
+.names,.choices,.btns{display:flex;gap:10px}
+.names>*{min-width:0;text-align:center}
+input,select{width:100%;min-width:0;border-radius:11px;padding:10px 12px;background:white;border:1px solid #ccdad1;font-size:1rem;min-height:46px}
+select{appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23235a46' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 13px center}
+.btns{margin-top:20px;flex-wrap:wrap}
+.btns>*{flex:1 0 auto;padding:0 14px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 0;border-bottom:1px solid #e4e9df}
+.name{font-weight:700;color:var(--suit);overflow-wrap:anywhere}
+.adjust{display:flex;align-items:center;gap:6px}
+.adjust button{background:#e6f2e9;border-radius:12px;min-width:54px;height:44px;font-size:1.1rem}
+.adjust input{text-align:center;padding:7px 0;width:62px;appearance:textfield;-moz-appearance:textfield;font-weight:600}
+.adjust input::-webkit-inner-spin-button,.adjust input::-webkit-outer-spin-button{appearance:none}
+#balance{margin-top:15px}
+.err{color:var(--red);font-size:.9rem;margin-top:12px}
+.summary{margin:12px 0}
+.summary .step{display:grid;grid-template-columns:minmax(68px,1fr) 1fr 1fr;text-align:right}
+.summary .name{text-align:left}
+.settle{margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.wide{width:100%;margin-top:12px}
+#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;width:max-content;max-width:94%;z-index:8;transform:translate(-50%,8px);border-radius:14px;padding:13px 18px;box-shadow:0 4px 24px #092a2333;background:#163e32;color:#fffdf2;display:flex;align-items:center;gap:13px;opacity:0;visibility:hidden;transition:opacity .16s,transform .16s;pointer-events:none;font-size:.94rem}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast button{color:#ffde95;pointer-events:auto;min-height:44px;margin:-12px -8px;padding:0 8px;white-space:nowrap}
+@media(max-width:700px){
+main{width:calc(100% - 28px);padding-top:max(17px,env(safe-area-inset-top))}
+header{margin-bottom:16px}.brand{gap:8px}.brand svg{width:40px;height:40px}h1{font-size:1.34rem;letter-spacing:.01em}
+.nav{gap:12px}.nav .primary{padding:0 13px;min-height:40px}.nav button{font-size:.94rem}
+.felt{border-radius:21px;padding:0 19px 24px}.frame{inset:6px;border-radius:15px}
+.roundbar{height:58px;gap:12px;padding:0 3px}.round{font-size:1.045rem;gap:4px}.round b{font-size:1.24rem}.rate{font-size:.89rem;gap:5px}.rate svg{width:18px;height:18px}
+.players{margin:4px -6px 0}.player{padding:0 7px}
+.tile{width:56px;height:65px;font-size:2.22rem;border-radius:9px}.tile.two{font-size:1.44rem}.tile.long{font-size:1.07rem}
+.points{font-size:2.45rem;margin:20px 0 5px;gap:3px}.points small{font-size:.86rem}.cash{font-size:1.04rem}
+.actions{gap:10px;margin-top:18px}.play{height:45px;font-size:1rem;gap:5px;border-radius:9px}.play small{font-size:.82rem}
+.tools{margin:15px 0 17px;border-radius:15px}.tools button{height:55px;gap:6px;font-size:.95rem}.tools .ico{width:20px;height:20px}
+.history{padding:0 16px}.histhead{min-height:56px}.histhead h2{font-size:1.04rem;gap:6px}.link{font-size:.9rem}
+.row{grid-template-columns:1.75fr repeat(3,minmax(0,1fr)) 15px;column-gap:4px;font-size:.91rem;min-height:63px}
+.empty{min-height:141px;gap:6px;padding:12px 0 20px;font-size:.86rem}.empty svg{width:118px;height:73px}
+footer{padding-top:13px}
+}
+@media(max-width:510px){#settings span{display:none}#settings{width:40px}#settings .ico{width:23px;height:23px}.nav{gap:6px}.player{padding:0 5px}}
+@media(max-width:374px){
+main{width:calc(100% - 18px)}.brand svg{width:34px;height:34px}.brand{gap:6px}h1{font-size:1.2rem}.nav .primary{padding:0 10px}
+.felt{padding-inline:14px}.players{margin-inline:-3px}.player{padding-inline:4px}.play{font-size:.94rem;gap:4px}.play small{font-size:.775rem}.tools button{gap:4px;font-size:.89rem}.tools .ico{width:17px;height:17px}
+.history{padding:0 12px}#count{font-size:.78rem;margin:0}.dialogbody{padding:14px 16px 20px}.adjust button{min-width:44px}.adjust input{width:49px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M9 4.3 10 2h4l1 2.3 2 .9 2.4-.8 2 3.4-1.6 2 .1 2.2 1.6 1.8-1.6 3.6-2.6-.1-1.7 1.4-.7 2.6-4.1.5-1.3-2.3-2.1-.7-2.4.8-2.2-3.4 1.5-2-.3-2.3-1.6-1.7 1.5-3.8 2.6.1z" transform="rotate(6 12 12)"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 21V4a1.8 1.8 0 0 1 2-2h12a1.8 1.8 0 0 1 2 2v17l-4-2-4 2-4-2-4 2Z"/><path d="M8 7h8M8 11h8M8 15h4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6 8.5h5M8.5 6v5m4 5h5M16.5 7l-9 10"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10v1.5a7 7 0 0 0 14 0V10M12 19v3m-3 0h6"/></symbol>
+<symbol id="i-draw" viewBox="0 0 24 24"><rect x="3" y="3" height="18" width="18" rx="5"/><path d="M8 10h8m-8 4h8"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11c4.5 0 7 3.3 7 8v1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3.4 2"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M20 4v8c0 5-5 8-8 10-3-2-8-5-8-10V4l8-2 8 2Z"/><path d="m8 11.5 3 3 5-5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1Z M14 6l4 4"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 7 4 5 4-5m-4 5v6m-3-6h6m-6 3h6"/></symbol>
+<path id="zhong" fill="#c63826" fill-rule="evenodd" d="M-2-17h4v6h11v17H2v11h-4V6h-11v-17h11ZM-9-7v9h7v-9ZM2-7v9h7v-9Z"/>
+<linearGradient id="porcelain" x1="0" y1="0" x2=".95" y2="1"><stop stop-color="#fffef6"/><stop offset="1" stop-color="#f4eed7"/></linearGradient>
+<g id="mahjong">
+<rect x="-19" y="-21" width="38" height="51" rx="6" fill="#15533c"/>
+<rect x="-19" y="-23" width="38" height="50" rx="6" fill="#3c986d"/>
+<rect x="-19" y="-24" width="38" height="48" rx="6" fill="#d8cdaa"/>
+<rect x="-19" y="-26" width="38" height="47" rx="6" fill="url(#porcelain)" stroke="#d2caac"/>
+<rect x="-17" y="-24" width="34" height="43" rx="4" fill="none" stroke="white"/>
+</g>
+<g id="dot"><circle r="6.9" fill="currentColor"/><circle r="4" stroke="#fff8e0" fill="none" stroke-width="1.6"/><circle r="1.6" fill="#fff8e0"/></g>
+<g id="bamboo" stroke="#168058" stroke-width="4" stroke-linecap="round"><path d="M0-5v4m0 3v4"/><path d="M-2-1h4m-4 6h4" stroke-width="2" stroke="#04563c"/></g>
+<pattern id="scales" width="72" height="36" patternUnits="userSpaceOnUse">
+<path d="M0 36a36 36 0 1 1 72 0M6 36a30 30 0 1 1 60 0M12 36a24 24 0 1 1 48 0M18 36a18 18 0 0 1 36 0M24 36a12 12 0 0 1 24 0M30 36a6 6 0 0 1 12 0" stroke="#fbe2a7" stroke-width="1" fill="none"/>
+<path d="M0 18q20 0 31.18 18H0ZM72 18q-20 0-31.18 18H72Z" fill="#106449"/>
+<path d="M0 18a36 36 0 0 1 31.18 18M0 24a30 30 0 0 1 24 12M0 30a24 24 0 0 1 16 6M72 18a36 36 0 0 0-31.18 18M72 24a30 30 0 0 0-24 12M72 30a24 24 0 0 0-16 6" stroke="#fbe2a7" stroke-width="1" fill="none"/>
+</pattern>
+<linearGradient id="fade"><stop stop-color="white"/><stop offset=".31" stop-color="black"/><stop offset=".69" stop-color="black"/><stop offset="1" stop-color="white"/></linearGradient>
+<linearGradient id="down" x1="0" y1="0" x2="0" y2="1"><stop offset=".03" stop-color="black"/><stop offset=".8" stop-color="white"/></linearGradient>
+<mask id="edges"><rect width="100%" height="100%" fill="url(#fade)"/></mask>
+<mask id="base"><rect width="100%" height="100%" fill="url(#down)"/></mask>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 62 62" aria-hidden="true">
+<g transform="translate(23 30) rotate(-14) scale(.89)"><rect x="-19" y="-24" width="38" height="52" rx="6" fill="#043a2d"/><rect x="-19" y="-27" width="38" height="49" rx="6" fill="#14835b"/><rect x="-15" y="-23" width="30" height="41" rx="4" fill="none" stroke="#aad6a0" stroke-width="1.5"/></g>
+<g transform="translate(38 30) rotate(9) scale(.92)"><use href="#mahjong"/><use href="#zhong" transform="translate(0 -2) scale(.88)"/></g></svg>
+<h1>麻将记分牌</h1></div>
+<div class="nav"><button id="settings" aria-label="设置"><svg class="ico"><use href="#i-settings"/></svg><span>设置</span></button><button class="primary" id="summary"><svg class="ico"><use href="#i-receipt"/></svg>结算</button></div>
+</header>
+<section class="felt" aria-label="三人记分">
+<svg class="wave" aria-hidden="true"><g mask="url(#base)"><rect width="100%" height="100%" fill="url(#scales)" mask="url(#edges)"/></g></svg>
+<div class="frame"></div>
+<div class="roundbar">
+<div class="round">第 <b id="round">1</b> 局</div>
+<div class="filigree"><svg viewBox="0 0 38 14" fill="currentColor" aria-hidden="true"><path d="m0 7 4-3 4 3-4 3ZM30 7l4-3 4 3-4 3ZM15 7l4-3 4 3-4 3Z"/><path d="m10 7 9-6 9 6-9 6Z" fill="none" stroke="currentColor"/></svg></div>
+<div class="rate"><svg class="ico"><use href="#i-coin"/></svg><span id="rate">1 分 = 5 元</span></div>
+</div>
+<div class="players" id="players"></div>
+</section>
+<nav class="tools" aria-label="其他记分方式">
+<button id="manual"><svg class="ico"><use href="#i-edit"/></svg>手动加减</button>
+<button id="voice"><svg class="ico"><use href="#i-mic"/></svg>语音记分</button>
+<button id="draw"><svg class="ico"><use href="#i-draw"/></svg>流局</button>
+</nav>
+<section class="history">
+<div class="histhead"><h2><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>对局记录 <span id="count">共 0 局</span></h2><button class="link" id="undo" disabled><svg class="ico"><use href="#i-undo"/></svg>撤销上局</button></div>
+<div class="empty" id="empty">
+<svg viewBox="0 0 154 88" aria-hidden="true">
+<ellipse cx="77" cy="75" rx="63" ry="6" fill="#e6ede2"/>
+<g fill="#dab46b"><path d="M19 17q0 8 7 9-7 1-7 9-1-8-8-9 7-1 8-9M133 9q0 6 6 7-6 1-6 7-1-6-6-7 6-1 6-7M142 37q0 5 5 6-5 1-5 6-1-5-5-6 4-1 5-6"/><circle cx="11" cy="48" r="2.2"/><circle cx="118" cy="11" r="1.9"/></g>
+<g transform="translate(44 46) rotate(-17)"><use href="#mahjong"/><use href="#bamboo" x="-8" y="-11"/><use href="#bamboo" x="6" y="-11"/><use href="#bamboo" x="-8" y="6"/><use href="#bamboo" x="6" y="6"/></g>
+<g transform="translate(109 46) rotate(17)"><use href="#mahjong"/><use href="#dot" x="-6" y="-14" color="#294f81"/><use href="#dot" x="0" y="-1" color="#c53b2d"/><use href="#dot" x="6" y="12" color="#168055"/></g>
+<g transform="translate(77 44) scale(1.14)"><use href="#mahjong"/><use href="#zhong" transform="translate(0 -2) scale(.89)"/></g></svg>
+<p id="hint">点击赢家下方的「自摸」或「接炮胡」记一局</p>
+</div>
+<div id="records"></div><button id="more" class="link" hidden>查看更多</button>
+</section>
+<footer><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span id="saved">记录自动保存在本机浏览器</span></footer>
+</main>
+<dialog id="sheet" aria-labelledby="dialogtitle"><div class="dialogbody"><div class="dialoghead"><h2 id="dialogtitle"></h2><button class="close" aria-label="关闭" id="close"><svg class="ico"><use href="#i-close"/></svg></button></div><div id="content"></div><p role="alert" class="err" id="error" hidden></p></div></dialog>
+<div role="status" id="toast" aria-live="polite"><span></span><button hidden></button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const key='mj.trio.local.v1';
+const fresh=()=>({names:['张','马','郑'],rate:5,mode:'both',rounds:[],past:[]});
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const signed=n=>n>0?'+'+n:String(n).replace('-','−');
+const color=n=>n>0?'pos':n<0?'neg':'zero';
+const sum=a=>a.reduce((n,v)=>n+v,0);
+const total=s=>s.names.map((_,i)=>s.rounds.reduce((n,r)=>n+r.d[i],0));
+const money=(n,s=state)=>signed(Math.round(n*s.rate*100)/100)+' 元';
+const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const labels={both:'接炮胡',single:'接炮胡',give:'点炮'};
+const modes={both:'接炮胡，另外两家各付 1 分',single:'接炮胡，仅点炮者付 1 分',give:'点炮者给另外两家各 1 分'};
+const notices={both:'点接炮胡的人，另外两家各减 1 分。',single:'先点接炮胡的人，再选付 1 分的点炮者。',give:'点放炮的人，该玩家减 2 分，另外两家各加 1 分。'};
+function result(kind,i,from=null){
+  if(kind==='draw')return [0,0,0];
+  if(kind==='single'&&(!Number.isInteger(from)||from===i||from<0||from>2))throw new Error('请选择点炮者');
+  return [0,1,2].map(j=>kind==='self'?(i===j?4:-2):kind==='both'?(i===j?2:-1):kind==='give'?(i===j?-2:1):j===i?1:j===from?-1:0);
+}
+function describe(r,s=state){
+  if(r.kind==='draw')return '流局';
+  if(r.kind==='manual')return '手动记分';
+  if(r.kind==='single')return s.names[r.i]+'胡 · '+s.names[r.from]+'点炮';
+  return s.names[r.i]+(r.kind==='self'?'自摸':labels[r.kind]);
+}
+function valid(s){
+  return s&&Array.isArray(s.names)&&s.names.length===3&&s.names.every(n=>typeof n==='string'&&n.trim())&&s.rate>0&&s.rate<=9999&&Object.hasOwn(modes,s.mode)&&Array.isArray(s.rounds)&&s.rounds.every(r=>r&&Array.isArray(r.d)&&r.d.length===3&&r.d.every(Number.isSafeInteger))&&Array.isArray(s.past);
+}
+let state=fresh(),canSave=true,limit=10,toastTimer,recognition=null;
+try{let raw=localStorage.getItem(key);if(raw){let parsed=JSON.parse(raw);if(valid(parsed))state=parsed;else canSave=false}}catch{canSave=false}
+function persist(){
+  try{if(canSave)localStorage.setItem(key,JSON.stringify(state))}catch{canSave=false}
+  $('saved').textContent=canSave?'记录自动保存在本机浏览器':'当前无法保存，关闭前请复制结算结果';
+  $('saved').parentNode.classList.toggle('warn',!canSave);
+}
+function toast(msg,label='',act=null){
+  clearTimeout(toastTimer);
+  let t=$('toast'),b=t.querySelector('button');
+  t.firstElementChild.textContent=msg;b.hidden=!act;b.textContent=label;
+  b.onclick=()=>{hideToast();act?.()};t.classList.add('show');
+  toastTimer=setTimeout(hideToast,act?4000:2300);
+}
+function hideToast(){$('toast').classList.remove('show');$('toast').querySelector('button').onclick=null}
+function fit(){
+  document.querySelectorAll('.points,.cash').forEach(el=>{
+    el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>el.clientWidth+1&&size>12){size-=1;el.style.fontSize=size+'px'}
+  });
+}
+function render(){
+  let t=total(state),rs=state.rounds;
+  $('round').textContent=rs.length+1;
+  $('rate').textContent='1 分 = '+state.rate+' 元';
+  $('players').innerHTML=state.names.map((name,i)=>{
+    let n=esc(name),size=Array.from(name).length;
+    let second=labels[state.mode],delta=signed(result(state.mode,i,(i+1)%3)[i]);
+    return '<section class="player s'+i+'" aria-label="'+n+'"><h2 class="tile '+(size===2?'two':size>2?'long':'')+'"><span>'+n+'</span></h2>'+
+    '<div class="points">'+signed(t[i])+'<small>分</small></div><div class="cash">'+money(t[i])+'</div>'+
+    '<div class="actions"><button class="play gold" data-i="'+i+'" data-k="self" aria-label="'+n+'自摸，加4分">自摸 <small>+4</small></button>'+
+    '<button class="play" data-i="'+i+'" data-k="'+state.mode+'" aria-label="'+n+second+'，'+delta+'分">'+second+' <small>'+delta+'</small></button></div></section>'
+  }).join('');
+  $('count').textContent='共 '+rs.length+' 局';$('undo').disabled=!rs.length;
+  $('empty').hidden=!!rs.length;
+  $('hint').textContent=state.mode==='give'?'自摸点赢家，点炮点放炮的人':'点击赢家下方的「自摸」或「接炮胡」记一局';
+  $('records').innerHTML=rs.slice(-limit).reverse().map((r,j)=>{
+    let no=rs.length-j,title=esc(describe(r));
+    return '<button class="row" data-edit="'+(no-1)+'" aria-label="修改第'+no+'局，'+title+'"><span><small>第 '+no+' 局</small>'+title+'</span>'+
+      state.names.map((name,i)=>'<span><small>'+esc(name)+'</small><b class="'+color(r.d[i])+'">'+signed(r.d[i])+'</b></span>').join('')+icon('pencil')+'</button>'
+  }).join('');
+  $('more').hidden=rs.length<=limit;
+  fit();
+}
+function save(){persist();render()}
+function stopVoice(){if(recognition){let live=recognition;recognition=null;try{live.abort()}catch{}}}
+function closeSheet(){stopVoice();$('sheet').close()}
+function show(title,content){
+  stopVoice();hideToast();$('dialogtitle').textContent=title;$('content').innerHTML=content;
+  $('error').hidden=true;if(!$('sheet').open)$('sheet').showModal();
+  $('sheet').scrollTop=0;$('close').focus({preventScroll:true});
+}
+function error(msg){$('error').hidden=false;$('error').textContent=msg}
+function finish(r){
+  closeSheet();state.rounds.push(r);limit=10;save();
+  let note=describe(r)+(r.kind==='draw'?'，分数不变':Number.isInteger(r.i)?'，'+signed(r.d[r.i])+' 分':'已保存');
+  toast(note,'撤销',()=>{if(state.rounds.at(-1)===r)undo()});
+}
+function record(kind,i,from=null){
+  if(kind==='single'&&from===null){
+    show('谁点炮给'+state.names[i]+'？','<p class="muted">点炮者减 1 分，'+esc(state.names[i])+'加 1 分，另一家不变。</p><div class="btns">'+state.names.map((n,j)=>i===j?'':'<button class="primary" data-pay="'+j+'">'+esc(n)+'点炮</button>').join('')+'</div>');
+    document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>record(kind,i,+b.dataset.pay));return
+  }
+  finish({kind,i,from,d:result(kind,i,from)});
+}
+function undo(){
+  if(!state.rounds.length)return;
+  let r=state.rounds.pop();save();toast('已撤销第 '+(state.rounds.length+1)+' 局','恢复',()=>finish(r));
+}
+function manual(ix){
+  let editing=Number.isInteger(ix),d=editing?state.rounds[ix].d:[0,0,0];
+  show(editing?'修改第 '+(ix+1)+' 局':'手动加减','<p class="muted">只修改本局分数，其他人不会自动扣分。</p>'+
+      state.names.map((name,i)=>'<div class="step"><span class="name s'+i+'">'+esc(name)+'</span><div class="adjust"><button data-inc="-1" data-index="'+i+'" aria-label="'+esc(name)+'减1分">−1</button><input aria-label="'+esc(name)+'本局分数" id="d'+i+'" type="number" min="-9999" max="9999" step="1" value="'+d[i]+'"><button data-inc="1" data-index="'+i+'" aria-label="'+esc(name)+'加1分">+1</button></div></div>').join('')+
+     '<p class="muted" id="balance"></p><div class="btns">'+(editing?'<button id="remove" class="danger">删除本局</button>':'<button class="ghost" id="reset">归零</button>')+'<button id="commit" class="primary">'+(editing?'保存修改':'记一局')+'</button></div>');
+  let fields=d.map((_,i)=>$('d'+i)),read=()=>fields.map(f=>f.valueAsNumber);
+  function update(){
+    let a=read(),v=sum(a),ok=a.every(n=>Number.isInteger(n)&&Math.abs(n)<=9999);
+    $('balance').textContent=!ok?'请输入 −9999 到 9999 之间的整数。':v?'本局合计 '+signed(v)+' 分，三人分数未抵平。确认后仍可记录。':'本局合计 0 分';
+    $('balance').className=ok&&!v?'muted':'err';$('commit').disabled=!ok||(!editing&&a.every(x=>!x));
+  }
+  fields.forEach(f=>{f.oninput=update;f.onfocus=()=>f.select()});
+  document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{let f=fields[b.dataset.index];f.value=(f.valueAsNumber||0)+Number(b.dataset.inc);update()});
+  if(editing)$('remove').onclick=()=>{
+    show('删除第 '+(ix+1)+' 局？','<p class="muted">总分将重新计算，后续局数依次前移。</p><div class="btns"><button class="ghost" id="back">取消</button><button class="danger" id="confirm">确认删除</button></div>');
+    $('back').onclick=()=>manual(ix);$('confirm').onclick=()=>{let [r]=state.rounds.splice(ix,1);closeSheet();save();toast('已删除本局','恢复',()=>{state.rounds.splice(ix,0,r);save()})}
+  };else $('reset').onclick=()=>{fields.forEach(f=>f.value=0);update()};
+  $('commit').onclick=()=>{
+    let r={kind:'manual',d:read()};
+    if(!editing)return finish(r);
+    let original=state.rounds[ix];if(r.d.some((v,k)=>v!==original.d[k]))state.rounds[ix]=r;
+    closeSheet();save();toast('第 '+(ix+1)+' 局已保存','撤销修改',()=>{state.rounds[ix]=original;save()})
+  };
+  update()
+}
+function settings(){
+  show('记分设置','<div class="formrow"><span>玩家姓名</span><div class="names">'+state.names.map((n,i)=>'<input id="name'+i+'" aria-label="玩家'+(i+1)+'姓名" maxlength="4" value="'+esc(n)+'">').join('')+'</div></div>'+
+  '<label class="formrow"><span>每分金额（元）</span><input id="price" type="number" inputmode="decimal" step="0.01" min="0.01" max="9999" value="'+state.rate+'"></label>'+
+  '<label class="formrow"><span>点炮规则</span><select id="mode">'+Object.keys(modes).map(m=>'<option value="'+m+'" '+(m===state.mode?'selected':'')+'>'+modes[m]+'</option>').join('')+'</select></label>'+
+  '<p class="help" id="explain"></p><p class="muted">姓名和每分金额用于本场全部记录。点炮规则仅对之后的牌局生效。</p><button class="primary wide" id="saveSettings">保存设置</button>');
+  function explain(){$('explain').textContent='自摸时，赢家加 4 分，另外两家各减 2 分。'+notices[$('mode').value]}
+  $('mode').onchange=explain;explain();
+  $('saveSettings').onclick=()=>{
+    let names=state.names.map((_,i)=>$('name'+i).value.trim()),rate=$('price').valueAsNumber;
+    if(!names.every(n=>n.length>0&&n.length<=4)||new Set(names).size!==3)return error('请填写三个不同的名字，每个名字最多 4 个字。');
+    if(!Number.isFinite(rate)||!$('price').validity.valid)return error('每分金额请填 0.01 到 9999 元，最多两位小数。');
+    Object.assign(state,{names,rate,mode:$('mode').value});closeSheet();save();toast('已保存记分设置')
+  }
+}
+function scores(d,s){
+  return '<div class="summary">'+s.names.map((n,i)=>'<div class="step"><span class="name s'+i+'">'+esc(n)+'</span><b class="'+color(d[i])+'">'+signed(d[i])+' 分</b><b class="'+color(d[i])+'">'+money(d[i],s)+'</b></div>').join('')+'</div>'
+}
+function transfers(d,s){
+  if(sum(d))return ['总分相差 '+Math.abs(sum(d))+' 分，请核对手动记录。'];
+  let a=d.slice(),lines=[];
+  for(let i=0;i<a.length;i++)for(let j=0;j<a.length;j++){
+    if(a[i]>=0||a[j]<=0)continue;
+    let v=Math.min(-a[i],a[j]);a[i]+=v;a[j]-=v;
+    lines.push(s.names[i]+' 付给 '+s.names[j]+' '+money(v,s).slice(1))
+  }
+  return lines.length?lines:['三人分数已抵平。']
+}
+function summary(prev=-1){
+  const old=prev>=0,s=old?state.past[prev]:state,d=total(s),lines=transfers(d,s),meta='共 '+s.rounds.length+' 局 · 1 分 = '+s.rate+' 元';
+  show(old?'往期结算':'本场结算','<p class="muted">'+(old?esc(s.date)+' · ':'')+meta+'</p>'+scores(d,s)+
+    '<div class="help">'+lines.map(l=>'<p class="settle">'+esc(l)+'</p>').join('')+'</div><div class="btns"><button class="ghost" id="copy">复制结果</button><button class="primary" id="resume">'+(old?'返回本场':'继续记分')+'</button></div><div id="copyBox"></div>'+
+    (old?'':'<div class="between"><button id="past" class="link" '+(state.past.length?'':'disabled')+'>往期结算（'+state.past.length+'）</button><button class="link" id="new" '+(s.rounds.length?'':'disabled')+'>新开一场</button></div>'));
+  $('resume').onclick=old?()=>summary():closeSheet;
+  let txt=['麻将记分 · '+meta,...s.names.map((name,i)=>name+'  '+signed(d[i])+' 分  '+money(d[i],s)),...lines].join('\n');
+  $('copy').onclick=async()=>{
+    let btn=$('copy'),box=$('copyBox');
+    try{await navigator.clipboard.writeText(txt);btn.textContent='已复制'}
+    catch{box.innerHTML='<p class="muted" style="margin-top:12px">长按下方文字即可复制。</p><p class="help" style="white-space:pre-wrap;user-select:text;-webkit-user-select:text">'+esc(txt)+'</p>'}
+  };
+  if(old)return;
+  $('past').onclick=()=>{
+    show('往期结算',state.past.map((p,i)=>'<button class="ghost wide" data-old="'+i+'">'+esc(p.date)+' · '+p.rounds.length+' 局</button>').join('')+'<button class="link wide" id="return">返回本场</button>');
+    document.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>summary(+b.dataset.old));$('return').onclick=()=>summary()
+  };
+  $('new').onclick=()=>{
+    show('新开一场？','<p class="muted">本场结果会保留在「往期结算」中，三人重新从 0 分开始。保留最近 20 场结算。</p><div class="btns"><button class="ghost" id="cancel">取消</button><button class="primary" id="start">保存并开新场</button></div>');
+    $('cancel').onclick=()=>summary();
+    $('start').onclick=()=>{
+      let {names,rate,mode,rounds}=state;
+      state.past.unshift({names,rate,mode,rounds,date:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})});
+      state.past=state.past.slice(0,20);state.rounds=[];limit=10;closeSheet();save();toast('新一场已开始','恢复上场',()=>{let prior=state.past.shift();state.rounds=prior.rounds;save()});
+    }
+  }
+}
+function parseSpoken(text,s){
+  let str=text.replace(/[，,。！!、？?\s]/g,'').replace(/自模|字摸|自磨/g,'自摸').replace(/接泡|接跑/g,'接炮').replace(/点泡|点跑/g,'点炮').replace(/胡了$/,'胡');
+  if(/^(流局|黄了|荒庄|荒牌)$/.test(str))return {kind:'draw',d:[0,0,0]};
+  let aliases={'张':['章'],'马':['玛','码'],'郑':['正','政','证']};
+  let candidates=s.names.map((name,i)=>[name,...(aliases[name]||[]).filter(n=>!s.names.includes(n))].map(n=>({n,i}))).flat().filter(x=>str.startsWith(x.n)).sort((a,b)=>b.n.length-a.n.length);
+  if(!candidates.length)return null;
+  let {n,i}=candidates[0],op=str.slice(n.length).replace(/^家/,'');
+  let kind=null,from=null;
+  if(/^(自摸|自摸了|自摸胡)$/.test(op))kind='self';
+  else if(/^(接炮胡?|胡|平胡|普通胡)$/.test(op)&&s.mode!=='give')kind=s.mode;
+  else if(/^点炮了?$/.test(op)&&s.mode==='give')kind='give';
+  else {
+    let m=op.match(/^(加|减|\+|-)([一二两三四五六七八九十]|\d{1,4})分?$/);
+    if(!m)return null;
+    let v=(m[2]==='两'?2:Number(m[2])||'零一二三四五六七八九十'.indexOf(m[2]))*(m[1]==='减'||m[1]==='-'?-1:1);
+    if(!v)return null;
+    let d=[0,0,0];d[i]=v;return {kind:'manual',d}
+  }
+  if(kind==='single')return {kind,i};
+  return {kind,i,from,d:result(kind,i,from)}
+}
+function voice(){
+  let api=window.SpeechRecognition||window.webkitSpeechRecognition,example=esc(state.names[0])+'自摸’，‘'+esc(state.names[1])+(state.mode==='give'?'点炮':'接炮胡')+'’，‘'+esc(state.names[2])+'加一';
+  show('语音记分','<p class="muted">一次说一局，例如「'+example.replaceAll('’，‘','」「')+'」。</p>'+
+    (api?'<button id="listen" class="primary wide">'+icon('mic')+'开始说话</button><p id="voiceHelp" class="muted" style="margin-top:8px">点按后才会启用麦克风，浏览器可能联网识别语音。</p>':'<p class="help">请点下面的输入框，用手机输入法的麦克风说出结果。</p>')+
+    '<label class="formrow"><span>识别结果</span><input id="said" autocomplete="off" placeholder="可用输入法语音或打字" maxlength="24"></label><div id="preview"></div><button class="primary wide" id="accept" disabled>确认记分</button>');
+  let field=$('said'),btn=$('accept'),view=$('preview');
+  function review(){
+    let r=parseSpoken(field.value,state);btn.disabled=!r;btn.textContent='确认记分';
+    if(!r){view.innerHTML=field.value.trim()?'<p class="muted">请说清姓名和胡牌方式，或说「姓名加一」。</p>':'';return}
+    if(r.kind==='single'){view.textContent=state.names[r.i]+'接炮胡，请继续选择点炮者。';btn.textContent='选择点炮者';return}
+    view.innerHTML='<h3>'+esc(describe(r))+'</h3>'+scores(r.d,state)+(sum(r.d)?'<p class="muted">只调整该玩家的分数。</p>':'')
+  }
+  field.oninput=review;btn.onclick=()=>{let r=parseSpoken(field.value,state);if(!r)return;if(r.kind==='single')record(r.kind,r.i);else finish(r)};
+  if(!api)return;
+  let listen=$('listen'),info=$('voiceHelp');
+  const fallback=()=>{info.textContent='未能识别，请点输入框，改用手机输入法的麦克风。';listen.disabled=false;listen.innerHTML=icon('mic')+'再试一次';recognition=null};
+  listen.onclick=()=>{
+    try{
+      let rec=new api();recognition=rec;rec.lang='zh-CN';rec.continuous=false;rec.interimResults=false;
+      field.value='';review();listen.disabled=true;listen.textContent='正在听…';info.textContent='请说出姓名和结果。';
+      rec.onresult=e=>{if(recognition!==rec)return;field.value=e.results[0][0].transcript;info.textContent='请核对下面的分数。';review()};
+      rec.onerror=()=>{if(recognition===rec)fallback()};
+      rec.onend=()=>{if(recognition!==rec)return;if(!field.value)return fallback();recognition=null;listen.disabled=false;listen.innerHTML=icon('mic')+'再说一次'};
+      rec.start()
+    }catch{fallback()}
+  }
+}
+$('players').onclick=e=>{let b=e.target.closest('[data-k]');if(b&&e.detail<2)record(b.dataset.k,+b.dataset.i)};
+$('records').onclick=e=>{let b=e.target.closest('[data-edit]');if(b)manual(+b.dataset.edit)};
+$('draw').onclick=e=>{if(e.detail<2)record('draw')};
+$('undo').onclick=undo;$('manual').onclick=()=>manual();$('settings').onclick=settings;
+$('summary').onclick=()=>summary();$('voice').onclick=voice;
+$('more').onclick=()=>{limit+=20;render()};
+$('close').onclick=closeSheet;
+$('sheet').onclose=stopVoice;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
+window.addEventListener('resize',fit);
+window.addEventListener('storage',e=>{
+  if(e.key!==key||!e.newValue)return;
+  try{let next=JSON.parse(e.newValue);if(valid(next)){closeSheet();hideToast();state=next;render();toast('已同步本机另一页面的记录')}}catch{}
+});
+save();
+</script>
+</body>
+</html>
