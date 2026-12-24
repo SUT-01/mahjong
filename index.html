@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f6ef">
-<title>三人麻将记分牌</title>
+<title>麻将记分牌</title>
 <style>
 :root{--green:#105742;--ink:#153f34;--sub:#62766d;--paper:#f5f6f0;--line:#dfe6de;--red:#b93d31;--gold:#f8d796;color-scheme:light}
 *{box-sizing:border-box}
@@ -141,11 +141,88 @@ main{width:calc(100% - 18px)}.brand svg{width:34px;height:34px}.brand{gap:6px}h1
 .history{padding:0 12px}#count{font-size:.78rem;margin:0}.dialogbody{padding:14px 16px 20px}.adjust button{min-width:44px}.adjust input{width:49px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Player controls */
+.seating{display:flex;align-items:center;gap:12px;margin:22px 0 -14px;padding-top:11px;border-top:1px solid #f8eac540}
+.seating button,.seating span{display:flex;align-items:center;gap:6px;font-size:.94rem}
+.seating span{margin-right:auto;color:#fff3d4}
+.seating button{padding:0 14px;min-height:42px;border-radius:11px}
+#rename{background:#ffffff12;color:#fffdf5}
+#addPlayer{border:1px solid #c5e4c685;background:#ecfff017}
+.seating button:hover{background:#ffffff26}
+#addPlayer:hover{background:#ffffff26}
+.tile{cursor:pointer;padding:0 1px;user-select:none;font-weight:900}
+.tile:after{content:"";position:absolute;inset:-5px}
+.tile .badge{display:grid;place-items:center;position:absolute;bottom:-4px;right:-7px;width:21px;height:21px;background:#fffcf1;border:1px solid #d9d3b9;border-radius:50%;color:#356550;box-shadow:0 1px 3px #042b2955}
+.badge .ico{width:13px;height:13px;stroke-width:2.1}
+.tile:focus-visible,.seating button:focus-visible{outline-color:#ffe3a3}
+.s3{--suit:#9d5712}.s4{--suit:#72499a}.s5{--suit:#097477}
+.players{grid-template-columns:repeat(var(--seats,3),minmax(0,1fr))}
+.row{grid-template-columns:minmax(110px,1.4fr) minmax(0,3fr) 18px}
+.row .roundscores{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:center;gap:7px 4px}
+.row:has(.multi){padding-block:12px}
+.row>span:first-child{overflow-wrap:anywhere}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.name-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.name-row label{font-weight:600;white-space:nowrap;font-size:.94rem;color:var(--suit)}
+.name-row input{flex:1;min-width:0}
+.name-row button{font-size:.88rem;min-width:44px;height:44px;color:var(--red)}
+#extras{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
+#extras span{font-weight:500;font-size:.95rem}
+#rosterError{color:var(--red);font-size:.9rem}
+#rosterSubmit{display:flex;width:100%;margin-top:14px}
+#rosterForm .muted{margin-top:10px}
+#rosterForm input:focus{outline:2px solid var(--green);outline-offset:0}
+.players.list{grid-template-columns:1fr;margin:0}
+.list .player{display:grid;align-items:center;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr) minmax(240px,2fr);padding:13px 0 17px;gap:14px}
+.list .player+.player{border-top:1px solid #f8eac532}
+.list .player+.player:before{display:none}
+.list .tile{margin:0;width:50px;height:54px;font-size:1.94rem;border-radius:8px}
+.list .tile.two{font-size:1.33rem}.list .tile.long{font-size:1rem}
+.list .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.list .points{margin:0;font-size:2rem}.list .cash{font-size:1.1rem}
+.list .play{font-size:1rem;gap:6px}
+@media(max-width:700px){
+.seating{gap:9px;margin:19px 1px -11px;padding-top:9px}
+.seating button,.seating span{font-size:.89rem;gap:5px}
+.seating button{min-height:41px;padding:0 11px}
+.tile .badge{width:18px;height:18px;right:-5px;bottom:-4px}.badge .ico{width:11px;height:11px}
+.row{grid-template-columns:minmax(72px,1.18fr) minmax(0,3fr) 15px}
+.row .roundscores{gap:6px 2px}
+.players.four .player{padding-inline:4px}
+.four .points{font-size:2.15rem}
+.four .cash{font-size:.98rem}
+.four .play{font-size:.96rem;gap:3px}
+.list .player{grid-template-columns:50px minmax(0,1fr) minmax(142px,1.4fr);gap:0 8px;padding:11px 0 17px}
+.list .actions{grid-area:1/3/3/4;gap:7px}
+.list .tile{grid-area:1/1/3/2;width:44px;height:48px;font-size:1.75rem}
+.list .tile.two{font-size:1.19rem}.list .tile.long{font-size:.94rem}
+.list .points{font-size:1.55rem;grid-area:1/2/2/3;align-self:end}
+.list .cash{grid-area:2/2/3/3;align-self:start;font-size:.94rem}
+.list .play{height:53px;flex-direction:column;gap:0;font-size:.93rem}
+.list .play small{font-size:.83rem;line-height:1.2}
+}
+@media(max-width:430px){
+.four .play{flex-direction:column;line-height:1.25;gap:1px;height:53px;font-size:.97rem}
+.four .play small{font-size:.85rem}
+.four .tile{width:49px;height:58px;font-size:2rem}
+.four .tile.two{font-size:1.29rem}.four .tile.long{font-size:1rem}
+}
+@media(max-width:374px){
+.seating{gap:6px}.seating button{padding:0 8px}
+.seating span .ico{display:none}
+.list .player{grid-template-columns:46px minmax(0,1fr) minmax(124px,1.3fr)}
+.four .points{font-size:1.9rem}
+}
+.tile.long .badge,.list .tile .badge{bottom:-7px;right:-6px}
+.list .tile.two{font-size:1.18rem}
+@media(max-width:700px){.list .tile.two{font-size:1.08rem}}
 </style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
 <defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.6"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a3.5 3.5 0 0 1 0 7m2 3c2.6.7 4 2.5 4 5v1"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9 4.3 10 2h4l1 2.3 2 .9 2.4-.8 2 3.4-1.6 2 .1 2.2 1.6 1.8-1.6 3.6-2.6-.1-1.7 1.4-.7 2.6-4.1.5-1.3-2.3-2.1-.7-2.4.8-2.2-3.4 1.5-2-.3-2.3-1.6-1.7 1.5-3.8 2.6.1z" transform="rotate(6 12 12)"/><circle cx="12" cy="12" r="3.5"/></symbol>
 <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 21V4a1.8 1.8 0 0 1 2-2h12a1.8 1.8 0 0 1 2 2v17l-4-2-4 2-4-2-4 2Z"/><path d="M8 7h8M8 11h8M8 15h4"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6 8.5h5M8.5 6v5m4 5h5M16.5 7l-9 10"/></symbol>
@@ -186,7 +263,7 @@ main{width:calc(100% - 18px)}.brand svg{width:34px;height:34px}.brand{gap:6px}h1
 <h1>麻将记分牌</h1></div>
 <div class="nav"><button id="settings" aria-label="设置"><svg class="ico"><use href="#i-settings"/></svg><span>设置</span></button><button class="primary" id="summary"><svg class="ico"><use href="#i-receipt"/></svg>结算</button></div>
 </header>
-<section class="felt" aria-label="三人记分">
+<section class="felt" aria-label="本场记分">
 <svg class="wave" aria-hidden="true"><g mask="url(#base)"><rect width="100%" height="100%" fill="url(#scales)" mask="url(#edges)"/></g></svg>
 <div class="frame"></div>
 <div class="roundbar">
@@ -195,6 +272,11 @@ main{width:calc(100% - 18px)}.brand svg{width:34px;height:34px}.brand{gap:6px}h1
 <div class="rate"><svg class="ico"><use href="#i-coin"/></svg><span id="rate">1 分 = 5 元</span></div>
 </div>
 <div class="players" id="players"></div>
+<div class="seating">
+<span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span id="seatCount">3 人局</span></span>
+<button id="rename"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg>改名字</button>
+<button id="addPlayer"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>添加玩家</button>
+</div>
 </section>
 <nav class="tools" aria-label="其他记分方式">
 <button id="manual"><svg class="ico"><use href="#i-edit"/></svg>手动加减</button>
@@ -227,16 +309,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const signed=n=>n>0?'+'+n:String(n).replace('-','−');
 const color=n=>n>0?'pos':n<0?'neg':'zero';
 const sum=a=>a.reduce((n,v)=>n+v,0);
-const total=s=>s.names.map((_,i)=>s.rounds.reduce((n,r)=>n+r.d[i],0));
+const total=s=>s.names.map((_,i)=>s.rounds.reduce((n,r)=>n+(r.d[i]??0),0));
 const money=(n,s=state)=>signed(Math.round(n*s.rate*100)/100)+' 元';
 const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const labels={both:'接炮胡',single:'接炮胡',give:'点炮'};
-const modes={both:'接炮胡，另外两家各付 1 分',single:'接炮胡，仅点炮者付 1 分',give:'点炮者给另外两家各 1 分'};
-const notices={both:'点接炮胡的人，另外两家各减 1 分。',single:'先点接炮胡的人，再选付 1 分的点炮者。',give:'点放炮的人，该玩家减 2 分，另外两家各加 1 分。'};
-function result(kind,i,from=null){
-  if(kind==='draw')return [0,0,0];
-  if(kind==='single'&&(!Number.isInteger(from)||from===i||from<0||from>2))throw new Error('请选择点炮者');
-  return [0,1,2].map(j=>kind==='self'?(i===j?4:-2):kind==='both'?(i===j?2:-1):kind==='give'?(i===j?-2:1):j===i?1:j===from?-1:0);
+const modes={both:'接炮胡，其他玩家各付 1 分',single:'接炮胡，仅点炮者付 1 分',give:'点炮者给其他玩家各 1 分'};
+function result(kind,i,from=null,s=state){
+  const others=s.names.length-1;
+  if(kind==='draw')return s.names.map(()=>0);
+  if(kind==='single'&&(!Number.isInteger(from)||from===i||from<0||from>others))throw new Error('请选择点炮者');
+  const perPlayer={self:2,both:1,give:-1}[kind];
+  if(kind==='single')return s.names.map((_,j)=>j===i?1:j===from?-1:0);
+  return s.names.map((_,j)=>j===i?perPlayer*others:-perPlayer);
 }
 function describe(r,s=state){
   if(r.kind==='draw')return '流局';
@@ -245,7 +329,7 @@ function describe(r,s=state){
   return s.names[r.i]+(r.kind==='self'?'自摸':labels[r.kind]);
 }
 function valid(s){
-  return s&&Array.isArray(s.names)&&s.names.length===3&&s.names.every(n=>typeof n==='string'&&n.trim())&&s.rate>0&&s.rate<=9999&&Object.hasOwn(modes,s.mode)&&Array.isArray(s.rounds)&&s.rounds.every(r=>r&&Array.isArray(r.d)&&r.d.length===3&&r.d.every(Number.isSafeInteger))&&Array.isArray(s.past);
+  return s&&Array.isArray(s.names)&&s.names.length>=2&&s.names.every(n=>typeof n==='string'&&n.trim())&&s.rate>0&&s.rate<=9999&&Object.prototype.hasOwnProperty.call(modes,s.mode)&&Array.isArray(s.rounds)&&s.rounds.every(r=>r&&Array.isArray(r.d)&&r.d.length<=s.names.length&&r.d.every(Number.isSafeInteger))&&Array.isArray(s.past);
 }
 let state=fresh(),canSave=true,limit=10,toastTimer,recognition=null;
 try{let raw=localStorage.getItem(key);if(raw){let parsed=JSON.parse(raw);if(valid(parsed))state=parsed;else canSave=false}}catch{canSave=false}
@@ -272,12 +356,17 @@ function render(){
   let t=total(state),rs=state.rounds;
   $('round').textContent=rs.length+1;
   $('rate').textContent='1 分 = '+state.rate+' 元';
+  const seats=state.names.length;
+  $('seatCount').textContent=seats+' 人局';
+  $('players').className='players'+(seats===4?' four':seats>4?' list':'');
+  $('players').style.setProperty('--seats',seats);
+  const selfDelta=result('self',0)[0];
+  const second=labels[state.mode],delta=signed(result(state.mode,0,1)[0]);
   $('players').innerHTML=state.names.map((name,i)=>{
     let n=esc(name),size=Array.from(name).length;
-    let second=labels[state.mode],delta=signed(result(state.mode,i,(i+1)%3)[i]);
-    return '<section class="player s'+i+'" aria-label="'+n+'"><h2 class="tile '+(size===2?'two':size>2?'long':'')+'"><span>'+n+'</span></h2>'+
+    return '<section class="player s'+(i%6)+'" aria-label="'+n+'"><button class="tile '+(size===2?'two':size>2?'long':'')+'" data-rename="'+i+'" aria-label="修改'+n+'的名字"><span>'+n+'</span><span class="badge">'+icon('pencil')+'</span></button>'+
     '<div class="points">'+signed(t[i])+'<small>分</small></div><div class="cash">'+money(t[i])+'</div>'+
-    '<div class="actions"><button class="play gold" data-i="'+i+'" data-k="self" aria-label="'+n+'自摸，加4分">自摸 <small>+4</small></button>'+
+    '<div class="actions"><button class="play gold" data-i="'+i+'" data-k="self" aria-label="'+n+'自摸，加'+selfDelta+'分">自摸 <small>+'+selfDelta+'</small></button>'+
     '<button class="play" data-i="'+i+'" data-k="'+state.mode+'" aria-label="'+n+second+'，'+delta+'分">'+second+' <small>'+delta+'</small></button></div></section>'
   }).join('');
   $('count').textContent='共 '+rs.length+' 局';$('undo').disabled=!rs.length;
@@ -285,8 +374,10 @@ function render(){
   $('hint').textContent=state.mode==='give'?'自摸点赢家，点炮点放炮的人':'点击赢家下方的「自摸」或「接炮胡」记一局';
   $('records').innerHTML=rs.slice(-limit).reverse().map((r,j)=>{
     let no=rs.length-j,title=esc(describe(r));
+    const cols=r.d.length<=4?r.d.length:r.d.length%4===0?4:3;
     return '<button class="row" data-edit="'+(no-1)+'" aria-label="修改第'+no+'局，'+title+'"><span><small>第 '+no+' 局</small>'+title+'</span>'+
-      state.names.map((name,i)=>'<span><small>'+esc(name)+'</small><b class="'+color(r.d[i])+'">'+signed(r.d[i])+'</b></span>').join('')+icon('pencil')+'</button>'
+      '<span class="roundscores '+(r.d.length>4?'multi':'')+'" style="--cols:'+cols+'">'+
+      r.d.map((value,i)=>'<span><small>'+esc(state.names[i])+'</small><b class="'+color(value)+'">'+signed(value)+'</b></span>').join('')+'</span>'+icon('pencil')+'</button>'
   }).join('');
   $('more').hidden=rs.length<=limit;
   fit();
@@ -307,7 +398,7 @@ function finish(r){
 }
 function record(kind,i,from=null){
   if(kind==='single'&&from===null){
-    show('谁点炮给'+state.names[i]+'？','<p class="muted">点炮者减 1 分，'+esc(state.names[i])+'加 1 分，另一家不变。</p><div class="btns">'+state.names.map((n,j)=>i===j?'':'<button class="primary" data-pay="'+j+'">'+esc(n)+'点炮</button>').join('')+'</div>');
+    show('谁点炮给'+state.names[i]+'？','<p class="muted">点炮者减 1 分，'+esc(state.names[i])+'加 1 分。</p><div class="btns">'+state.names.map((n,j)=>i===j?'':'<button class="primary" data-pay="'+j+'">'+esc(n)+'点炮</button>').join('')+'</div>');
     document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>record(kind,i,+b.dataset.pay));return
   }
   finish({kind,i,from,d:result(kind,i,from)});
@@ -317,14 +408,14 @@ function undo(){
   let r=state.rounds.pop();save();toast('已撤销第 '+(state.rounds.length+1)+' 局','恢复',()=>finish(r));
 }
 function manual(ix){
-  let editing=Number.isInteger(ix),d=editing?state.rounds[ix].d:[0,0,0];
+  let editing=Number.isInteger(ix),d=editing?state.rounds[ix].d:state.names.map(()=>0);
   show(editing?'修改第 '+(ix+1)+' 局':'手动加减','<p class="muted">只修改本局分数，其他人不会自动扣分。</p>'+
-      state.names.map((name,i)=>'<div class="step"><span class="name s'+i+'">'+esc(name)+'</span><div class="adjust"><button data-inc="-1" data-index="'+i+'" aria-label="'+esc(name)+'减1分">−1</button><input aria-label="'+esc(name)+'本局分数" id="d'+i+'" type="number" min="-9999" max="9999" step="1" value="'+d[i]+'"><button data-inc="1" data-index="'+i+'" aria-label="'+esc(name)+'加1分">+1</button></div></div>').join('')+
+      state.names.slice(0,d.length).map((name,i)=>'<div class="step"><span class="name s'+(i%6)+'">'+esc(name)+'</span><div class="adjust"><button data-inc="-1" data-index="'+i+'" aria-label="'+esc(name)+'减1分">−1</button><input aria-label="'+esc(name)+'本局分数" id="d'+i+'" type="number" min="-9999" max="9999" step="1" value="'+d[i]+'"><button data-inc="1" data-index="'+i+'" aria-label="'+esc(name)+'加1分">+1</button></div></div>').join('')+
      '<p class="muted" id="balance"></p><div class="btns">'+(editing?'<button id="remove" class="danger">删除本局</button>':'<button class="ghost" id="reset">归零</button>')+'<button id="commit" class="primary">'+(editing?'保存修改':'记一局')+'</button></div>');
   let fields=d.map((_,i)=>$('d'+i)),read=()=>fields.map(f=>f.valueAsNumber);
   function update(){
     let a=read(),v=sum(a),ok=a.every(n=>Number.isInteger(n)&&Math.abs(n)<=9999);
-    $('balance').textContent=!ok?'请输入 −9999 到 9999 之间的整数。':v?'本局合计 '+signed(v)+' 分，三人分数未抵平。确认后仍可记录。':'本局合计 0 分';
+    $('balance').textContent=!ok?'请输入 −9999 到 9999 之间的整数。':v?'本局合计 '+signed(v)+' 分，分数未抵平。确认后仍可记录。':'本局合计 0 分';
     $('balance').className=ok&&!v?'muted':'err';$('commit').disabled=!ok||(!editing&&a.every(x=>!x));
   }
   fields.forEach(f=>{f.oninput=update;f.onfocus=()=>f.select()});
@@ -341,22 +432,92 @@ function manual(ix){
   };
   update()
 }
+// Keep each round's score vector at the number of seats that played it.
+function canRemove(i,s=state){
+  return s.rounds.every(r=>(r.d[i]??0)===0&&r.i!==i&&r.from!==i);
+}
+function applyRoster(s,entries){
+  const names=entries.map(e=>e.name.trim());
+  if(names.length<2)throw new Error('至少保留 2 位玩家。');
+  if(names.some(n=>!n||Array.from(n).length>4))throw new Error('每个名字请填写 1 到 4 个字。');
+  if(new Set(names).size!==names.length)throw new Error('名字不能重复，请换一个名字。');
+  const kept=entries.filter(e=>e.seat!==null).map(e=>e.seat);
+  if(s.names.some((_,i)=>!kept.includes(i)&&!canRemove(i,s)))throw new Error('有输赢记录的玩家请在新开一场后移除。');
+  if(kept.length!==s.names.length){
+    const remap=i=>Number.isInteger(i)?kept.indexOf(i):i;
+    s.rounds=s.rounds.map(r=>({...r,i:remap(r.i),from:remap(r.from),d:kept.filter(i=>i<r.d.length).map(i=>r.d[i])}));
+  }
+  s.names=names;
+}
+function roster(adding=false,target=null){
+  const count=state.names.length;
+  show(adding?'添加玩家':'修改名字',
+    '<form id="rosterForm" novalidate><div id="rosterRows"></div>'+
+    '<div id="extras"><span id="size"></span><button type="button" class="link" id="extra">'+icon('plus')+(adding?'再加一人':'添加玩家')+'</button></div>'+
+    '<p class="muted">'+(adding?'新玩家从 0 分开始，之前的分数保持不变。':'改名会同步更新本场记录，往期结算不变。'+(state.rounds.length?'有过输赢的玩家可在新开一场后移除。':''))+'</p>'+
+    '<p id="rosterError" role="alert"></p><button type="submit" class="primary" id="rosterSubmit">'+(adding?'确认添加':'保存修改')+'</button></form>');
+  const rows=$('rosterRows');
+  const fields=()=>Array.from(rows.querySelectorAll('input'));
+  const update=()=>{
+    const n=(adding?count:0)+rows.children.length;
+    $('size').textContent='共 '+n+' 人';
+    $('rosterError').textContent='';
+    Array.from(rows.children).forEach((row,j)=>{
+      const i=(adding?count:0)+j;
+      row.className='name-row s'+i%6;
+      row.querySelector('label').textContent='玩家 '+(i+1);
+      row.querySelector('input').id='seat'+i;
+      row.querySelector('label').htmlFor='seat'+i;
+      const del=row.querySelector('button');
+      del.setAttribute('aria-label','移除玩家 '+(i+1));
+      del.disabled=n<=2||(adding&&rows.children.length===1)||(row.dataset.seat!==''&&!canRemove(+row.dataset.seat));
+    });
+  };
+  function append(i=null){
+    const row=document.createElement('div');
+    row.dataset.seat=i===null?'':String(i);
+    row.innerHTML='<label></label><input type="text" autocomplete="off" placeholder="输入名字" maxlength="8" enterkeyhint="done"><button type="button">移除</button>';
+    const field=row.querySelector('input');
+    field.value=i===null?'':state.names[i];
+    field.oninput=()=>{$('rosterError').textContent=''};
+    row.querySelector('button').onclick=()=>{row.remove();update()};
+    rows.append(row);
+    return field
+  }
+  if(adding)append();else state.names.forEach((_,i)=>append(i));
+  update();
+  $('extra').onclick=()=>{const f=append();update();f.focus();f.scrollIntoView({block:'nearest'})};
+  $('rosterForm').onsubmit=e=>{
+    e.preventDefault();
+    const originals=adding?state.names.map((name,seat)=>({seat,name})):[];
+    const edits=fields().map(f=>({seat:f.parentElement.dataset.seat===''?null:+f.parentElement.dataset.seat,name:f.value}));
+    try{applyRoster(state,originals.concat(edits))}
+    catch(err){$('rosterError').textContent=err.message;return}
+    closeSheet();save();
+    toast(state.names.length===count?'已保存玩家名字':'本场现有 '+state.names.length+' 位玩家')
+  };
+  if(adding||target!==null){const f=fields()[adding?0:target];f.focus();f.select()}
+}
 function settings(){
-  show('记分设置','<div class="formrow"><span>玩家姓名</span><div class="names">'+state.names.map((n,i)=>'<input id="name'+i+'" aria-label="玩家'+(i+1)+'姓名" maxlength="4" value="'+esc(n)+'">').join('')+'</div></div>'+
+  show('记分设置','<div class="formrow"><span>玩家姓名</span><div class="names">'+state.names.map((n,i)=>'<input id="name'+i+'" aria-label="玩家'+(i+1)+'姓名" maxlength="8" value="'+esc(n)+'">').join('')+'</div></div>'+
   '<label class="formrow"><span>每分金额（元）</span><input id="price" type="number" inputmode="decimal" step="0.01" min="0.01" max="9999" value="'+state.rate+'"></label>'+
   '<label class="formrow"><span>点炮规则</span><select id="mode">'+Object.keys(modes).map(m=>'<option value="'+m+'" '+(m===state.mode?'selected':'')+'>'+modes[m]+'</option>').join('')+'</select></label>'+
   '<p class="help" id="explain"></p><p class="muted">姓名和每分金额用于本场全部记录。点炮规则仅对之后的牌局生效。</p><button class="primary wide" id="saveSettings">保存设置</button>');
-  function explain(){$('explain').textContent='自摸时，赢家加 4 分，另外两家各减 2 分。'+notices[$('mode').value]}
+  function explain(){
+    const others=state.names.length-1;
+    const rules={both:'接炮胡加 '+others+' 分，其他玩家各减 1 分。',single:'先点接炮胡的人，再选付 1 分的点炮者。',give:'点炮者减 '+others+' 分，其他玩家各加 1 分。'};
+    $('explain').textContent='自摸加 '+(others*2)+' 分，其他玩家各减 2 分。'+rules[$('mode').value]
+  }
   $('mode').onchange=explain;explain();
   $('saveSettings').onclick=()=>{
     let names=state.names.map((_,i)=>$('name'+i).value.trim()),rate=$('price').valueAsNumber;
-    if(!names.every(n=>n.length>0&&n.length<=4)||new Set(names).size!==3)return error('请填写三个不同的名字，每个名字最多 4 个字。');
+    if(!names.every(n=>n.length>0&&Array.from(n).length<=4)||new Set(names).size!==names.length)return error('请填写不同的名字，每个名字最多 4 个字。');
     if(!Number.isFinite(rate)||!$('price').validity.valid)return error('每分金额请填 0.01 到 9999 元，最多两位小数。');
     Object.assign(state,{names,rate,mode:$('mode').value});closeSheet();save();toast('已保存记分设置')
   }
 }
 function scores(d,s){
-  return '<div class="summary">'+s.names.map((n,i)=>'<div class="step"><span class="name s'+i+'">'+esc(n)+'</span><b class="'+color(d[i])+'">'+signed(d[i])+' 分</b><b class="'+color(d[i])+'">'+money(d[i],s)+'</b></div>').join('')+'</div>'
+  return '<div class="summary">'+s.names.map((n,i)=>'<div class="step"><span class="name s'+(i%6)+'">'+esc(n)+'</span><b class="'+color(d[i])+'">'+signed(d[i])+' 分</b><b class="'+color(d[i])+'">'+money(d[i],s)+'</b></div>').join('')+'</div>'
 }
 function transfers(d,s){
   if(sum(d))return ['总分相差 '+Math.abs(sum(d))+' 分，请核对手动记录。'];
@@ -366,7 +527,7 @@ function transfers(d,s){
     let v=Math.min(-a[i],a[j]);a[i]+=v;a[j]-=v;
     lines.push(s.names[i]+' 付给 '+s.names[j]+' '+money(v,s).slice(1))
   }
-  return lines.length?lines:['三人分数已抵平。']
+  return lines.length?lines:['所有玩家分数已抵平。']
 }
 function summary(prev=-1){
   const old=prev>=0,s=old?state.past[prev]:state,d=total(s),lines=transfers(d,s),meta='共 '+s.rounds.length+' 局 · 1 分 = '+s.rate+' 元';
@@ -386,22 +547,22 @@ function summary(prev=-1){
     document.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>summary(+b.dataset.old));$('return').onclick=()=>summary()
   };
   $('new').onclick=()=>{
-    show('新开一场？','<p class="muted">本场结果会保留在「往期结算」中，三人重新从 0 分开始。保留最近 20 场结算。</p><div class="btns"><button class="ghost" id="cancel">取消</button><button class="primary" id="start">保存并开新场</button></div>');
+    show('新开一场？','<p class="muted">本场结果会保留在「往期结算」中，所有玩家重新从 0 分开始。保留最近 20 场结算。</p><div class="btns"><button class="ghost" id="cancel">取消</button><button class="primary" id="start">保存并开新场</button></div>');
     $('cancel').onclick=()=>summary();
     $('start').onclick=()=>{
       let {names,rate,mode,rounds}=state;
-      state.past.unshift({names,rate,mode,rounds,date:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})});
+      state.past.unshift({names:names.slice(),rate,mode,rounds,date:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})});
       state.past=state.past.slice(0,20);state.rounds=[];limit=10;closeSheet();save();toast('新一场已开始','恢复上场',()=>{let prior=state.past.shift();state.rounds=prior.rounds;save()});
     }
   }
 }
 function parseSpoken(text,s){
-  let str=text.replace(/[，,。！!、？?\s]/g,'').replace(/自模|字摸|自磨/g,'自摸').replace(/接泡|接跑/g,'接炮').replace(/点泡|点跑/g,'点炮').replace(/胡了$/,'胡');
-  if(/^(流局|黄了|荒庄|荒牌)$/.test(str))return {kind:'draw',d:[0,0,0]};
+  let str=text.trim().replace(/[，,。！!、？?\s]+$/g,'').replace(/自模|字摸|自磨/g,'自摸').replace(/接泡|接跑/g,'接炮').replace(/点泡|点跑/g,'点炮').replace(/胡了$/,'胡');
+  if(/^(流局|黄了|荒庄|荒牌)$/.test(str))return {kind:'draw',d:s.names.map(()=>0)};
   let aliases={'张':['章'],'马':['玛','码'],'郑':['正','政','证']};
   let candidates=s.names.map((name,i)=>[name,...(aliases[name]||[]).filter(n=>!s.names.includes(n))].map(n=>({n,i}))).flat().filter(x=>str.startsWith(x.n)).sort((a,b)=>b.n.length-a.n.length);
   if(!candidates.length)return null;
-  let {n,i}=candidates[0],op=str.slice(n.length).replace(/^家/,'');
+  let {n,i}=candidates[0],op=str.slice(n.length).replace(/[，,。！!、？?\s]/g,'').replace(/^家/,'');
   let kind=null,from=null;
   if(/^(自摸|自摸了|自摸胡)$/.test(op))kind='self';
   else if(/^(接炮胡?|胡|平胡|普通胡)$/.test(op)&&s.mode!=='give')kind=s.mode;
@@ -409,15 +570,15 @@ function parseSpoken(text,s){
   else {
     let m=op.match(/^(加|减|\+|-)([一二两三四五六七八九十]|\d{1,4})分?$/);
     if(!m)return null;
-    let v=(m[2]==='两'?2:Number(m[2])||'零一二三四五六七八九十'.indexOf(m[2]))*(m[1]==='减'||m[1]==='-'?-1:1);
+    let v=(m[2]==='两'?2:/^\d+$/.test(m[2])?Number(m[2]):'零一二三四五六七八九十'.indexOf(m[2]))*(m[1]==='减'||m[1]==='-'?-1:1);
     if(!v)return null;
-    let d=[0,0,0];d[i]=v;return {kind:'manual',d}
+    let d=s.names.map(()=>0);d[i]=v;return {kind:'manual',d}
   }
   if(kind==='single')return {kind,i};
-  return {kind,i,from,d:result(kind,i,from)}
+  return {kind,i,from,d:result(kind,i,from,s)}
 }
 function voice(){
-  let api=window.SpeechRecognition||window.webkitSpeechRecognition,example=esc(state.names[0])+'自摸’，‘'+esc(state.names[1])+(state.mode==='give'?'点炮':'接炮胡')+'’，‘'+esc(state.names[2])+'加一';
+  let api=window.SpeechRecognition||window.webkitSpeechRecognition,example=esc(state.names[0])+'自摸’，‘'+esc(state.names[1])+(state.mode==='give'?'点炮':'接炮胡')+'’，‘'+esc(state.names[2]||state.names[0])+'加一';
   show('语音记分','<p class="muted">一次说一局，例如「'+example.replaceAll('’，‘','」「')+'」。</p>'+
     (api?'<button id="listen" class="primary wide">'+icon('mic')+'开始说话</button><p id="voiceHelp" class="muted" style="margin-top:8px">点按后才会启用麦克风，浏览器可能联网识别语音。</p>':'<p class="help">请点下面的输入框，用手机输入法的麦克风说出结果。</p>')+
     '<label class="formrow"><span>识别结果</span><input id="said" autocomplete="off" placeholder="可用输入法语音或打字" maxlength="24"></label><div id="preview"></div><button class="primary wide" id="accept" disabled>确认记分</button>');
@@ -443,7 +604,13 @@ function voice(){
     }catch{fallback()}
   }
 }
-$('players').onclick=e=>{let b=e.target.closest('[data-k]');if(b&&e.detail<2)record(b.dataset.k,+b.dataset.i)};
+$('addPlayer').onclick=()=>roster(true);
+$('rename').onclick=()=>roster();
+$('players').onclick=e=>{
+  const edit=e.target.closest('[data-rename]');
+  if(edit)return roster(false,+edit.dataset.rename);
+  let b=e.target.closest('[data-k]');if(b&&e.detail<2)record(b.dataset.k,+b.dataset.i)
+};
 $('records').onclick=e=>{let b=e.target.closest('[data-edit]');if(b)manual(+b.dataset.edit)};
 $('draw').onclick=e=>{if(e.detail<2)record('draw')};
 $('undo').onclick=undo;$('manual').onclick=()=>manual();$('settings').onclick=settings;
